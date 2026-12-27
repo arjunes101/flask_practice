@@ -37,6 +37,13 @@ def test_home_page(client):
     assert b"Test Student" in response.data
 
 
+def test_health_check(client):
+    """Test that the health endpoint confirms MongoDB connectivity."""
+    response = client.get('/health')
+    assert response.status_code == 200
+    assert response.json == {"status": "healthy", "database": "connected"}
+
+
 def test_add_student(client):
     """Test adding a new student"""
     data = {"name": "New User", "email": "new@user.com", "course": "Python"}

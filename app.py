@@ -12,9 +12,12 @@ app = Flask(__name__)
 app.config["MONGO_URI"] = os.getenv("MONGO_URI")
 app.secret_key = os.getenv("SECRET_KEY")
 
-# Use certifi CA bundle explicitly for cross-platform TLS reliability
-# (notably fixes common macOS certificate verification failures).
-mongo = PyMongo(app, tlsCAFile=certifi.where())
+# Atlas and explicitly TLS-enabled MongoDB URIs need a CA bundle. A local
+# mongodb:// URI uses plaintext by default, which is also how CI's temporary
+# MongoDB service is configured.
+mongo_uri = (app.config.get("MONGO_URI") or "").lower()
+uses_tls = mongo_uri.startswith("mongodb+srv://") or "tls=true" in mongo_uri or "ssl=true" in mongo_uri
+mongo = PyMongo(app, tlsCAFile=certifi.where()) if uses_tls else PyMongo(app)
 
 # Health check for the running Flask service
 @app.route('/health')
