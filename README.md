@@ -90,7 +90,7 @@ sudo docker run -d --name jenkins --restart unless-stopped --network host \\
   --group-add "$(stat -c '%g' /var/run/docker.sock)" \\
   -v jenkins_home:/var/jenkins_home \\
   -v /var/run/docker.sock:/var/run/docker.sock \\
-  student-jenkins
+  student-jenkins --httpPort=8081 --httpListenAddress=127.0.0.1
 ```
 
 This setup is intended for a single trusted assignment operator: access to the Docker socket gives Jenkins jobs control of the EC2 host. Keep inbound port 8080 closed and use an SSH tunnel to open Jenkins.
@@ -104,7 +104,9 @@ Create these Jenkins credentials with the exact IDs below:
 | `mongo-uri` | Secret text | MongoDB URI reachable by EC2. A laptop `localhost` URI will not work from EC2; use Atlas or another reachable MongoDB server. |
 | `flask-secret-key` | Secret text | A private Flask secret key. |
 
-Configure the Extended E-mail Notification SMTP settings in Jenkins and set `EMAIL_TO` as a Jenkins global environment variable. The app and Jenkins share the EC2 instance, and the app is published on port 5000. Keep Jenkins port 8080 private and access it through an SSH tunnel.
+Configure **Manage Jenkins → System → Extended E-mail Notification** with your mail provider's SMTP host, port, TLS setting, and SMTP credential. Set `EMAIL_TO` in **Manage Jenkins → System → Global properties → Environment variables** to the recipient address. Save the configuration and use Jenkins' test e-mail button before running the pipeline. The app and Jenkins share the EC2 instance, and the app is published on port 5000. Jenkins listens only on `127.0.0.1:8081`; access it through an SSH tunnel, for example `ssh -N -i skyunlocker.pem -L 8082:127.0.0.1:8081 ubuntu@<current-ec2-public-ip>`, then open `http://localhost:8082`.
+
+The EC2 instance needs enough memory to run Jenkins, the temporary MongoDB test container, and the application container together. A `t3.micro` has 1 GiB RAM and may restart Jenkins or fail builds under memory pressure; use the selected `t3.medium` size (4 GiB RAM) for the assignment workload.
 
 The local `.env`, MongoDB URI, Flask secret, and private SSH key must never be committed. `.env.example` is a safe template; use Jenkins credentials for deployment values.
 

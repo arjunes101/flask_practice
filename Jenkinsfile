@@ -87,7 +87,7 @@ pipeline {
                 script { env.FAILED_STAGE = 'Deploy to EC2' }
                 withCredentials([
                     string(credentialsId: 'mongo-uri', variable: 'MONGO_URI'),
-                    string(credentialsId: 'flask-secret-key', variable: 'FLASK_SECRET_KEY')
+                    string(credentialsId: 'flask-secret-key', variable: 'SECRET_KEY')
                 ]) {
                     sh '''
                         set -eu
