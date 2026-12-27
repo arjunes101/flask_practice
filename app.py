@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, jsonify, render_template, request, redirect, url_for
 from flask_pymongo import PyMongo
 from bson.objectid import ObjectId
 from dotenv import load_dotenv
@@ -15,6 +15,16 @@ app.secret_key = os.getenv("SECRET_KEY")
 # Use certifi CA bundle explicitly for cross-platform TLS reliability
 # (notably fixes common macOS certificate verification failures).
 mongo = PyMongo(app, tlsCAFile=certifi.where())
+
+# Health check for the running Flask service
+@app.route('/health')
+def health():
+    try:
+        mongo.cx.admin.command('ping')
+        return jsonify(status='healthy', database='connected'), 200
+    except Exception:
+        app.logger.exception('MongoDB health check failed')
+        return jsonify(status='unhealthy', database='unavailable'), 503
 
 # Home page -> list students
 @app.route('/')

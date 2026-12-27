@@ -1,0 +1,143 @@
+pipeline {
+    agent any
+
+    options {
+        disableConcurrentBuilds()
+        timestamps()
+    }
+
+    triggers {
+        // Keeps port 8080 private while checking GitHub for pushed commits.
+        pollSCM('H/2 * * * *')
+    }
+
+    environment {
+        AWS_REGION = 'ap-south-1'
+        AWS_ACCOUNT_ID = '298379897978'
+        ECR_REPOSITORY = 'student-registration'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                script { env.FAILED_STAGE = 'Checkout' }
+                checkout scm
+                script { env.IMAGE_TAG = sh(script: 'git rev-parse HEAD', returnStdout: true).trim() }
+            }
+        }
+
+        stage('Install') {
+            steps {
+                script { env.FAILED_STAGE = 'Install' }
+                sh '''
+                    python3 -m venv .venv
+                    .venv/bin/pip install --upgrade pip
+                    .venv/bin/pip install -r requirements.txt
+                '''
+            }
+        }
+
+        stage('Test') {
+            steps {
+                script { env.FAILED_STAGE = 'Test' }
+                sh '''
+                    set -eu
+                    container_name="student-registration-mongo-${BUILD_NUMBER}"
+                    cleanup() { docker rm -f "$container_name" >/dev/null 2>&1 || true; }
+                    trap cleanup EXIT
+
+                    docker run -d --name "$container_name" -p 27017:27017 mongo:7.0
+                    ready=0
+                    for attempt in $(seq 1 30); do
+                        if docker exec "$container_name" mongosh --quiet --eval 'db.adminCommand("ping").ok' 2>/dev/null | grep -q 1; then
+                            ready=1
+                            break
+                        fi
+                        sleep 2
+                    done
+                    if [ "$ready" -ne 1 ]; then
+                        echo 'MongoDB test service did not become ready.' >&2
+                        exit 1
+                    fi
+
+                    MONGO_URI='mongodb://127.0.0.1:27017/test_student_db' \
+                    SECRET_KEY='ci-test-only-key' \
+                    .venv/bin/pytest -q
+                '''
+            }
+        }
+
+        stage('Build and push to ECR') {
+            steps {
+                script { env.FAILED_STAGE = 'Build and push to ECR' }
+                sh '''
+                    set -eu
+                    registry="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
+                    image_uri="$registry/$ECR_REPOSITORY:$IMAGE_TAG"
+
+                    aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$registry"
+                    docker build --tag "$image_uri" .
+                    docker push "$image_uri"
+                '''
+            }
+        }
+
+        stage('Deploy to EC2') {
+            steps {
+                script { env.FAILED_STAGE = 'Deploy to EC2' }
+                withCredentials([
+                    string(credentialsId: 'mongo-uri', variable: 'MONGO_URI'),
+                    string(credentialsId: 'flask-secret-key', variable: 'FLASK_SECRET_KEY')
+                ]) {
+                    sh '''
+                        set -eu
+                        registry="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
+                        image_uri="$registry/$ECR_REPOSITORY:$IMAGE_TAG"
+
+                        aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$registry"
+                        docker pull "$image_uri"
+                        docker rm -f student-registration >/dev/null 2>&1 || true
+                        docker run -d --name student-registration --restart unless-stopped \
+                            --env MONGO_URI --env SECRET_KEY \
+                            -p 5000:5000 "$image_uri"
+                    '''
+                }
+            }
+        }
+
+        stage('Verify deployment') {
+            steps {
+                script { env.FAILED_STAGE = 'Verify deployment' }
+                sh '''
+                    set -eu
+                    for attempt in $(seq 1 12); do
+                        if curl --fail --silent http://127.0.0.1:5000/health; then
+                            exit 0
+                        fi
+                        sleep 5
+                    done
+                    echo 'Health check failed' >&2
+                    docker logs --tail 100 student-registration || true
+                    exit 1
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            emailext(
+                to: "${env.EMAIL_TO}",
+                subject: "SUCCESS: Student Registration deployment ${env.IMAGE_TAG}",
+                body: "Deployment succeeded.\nCommit: ${env.IMAGE_TAG}\nImage: ${env.ECR_REPOSITORY}:${env.IMAGE_TAG}\nHealth check: /health passed on EC2.\nBuild: ${env.BUILD_URL}"
+            )
+        }
+        failure {
+            emailext(
+                to: "${env.EMAIL_TO}",
+                subject: "FAILURE: Student Registration pipeline ${env.IMAGE_TAG ?: env.BUILD_NUMBER}",
+                body: "Pipeline failed during stage: ${env.FAILED_STAGE ?: 'Checkout or pipeline startup'}.\nCommit: ${env.IMAGE_TAG ?: env.GIT_COMMIT}\nImage tag: ${env.IMAGE_TAG ?: 'not built'}\nBuild: ${env.BUILD_URL}"
+            )
+        }
+    }
+}

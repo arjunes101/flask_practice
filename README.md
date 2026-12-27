@@ -49,23 +49,16 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-**`requirements.txt` example:**
-
-```
-Flask
-Flask-PyMongo
-python-dotenv
-bson
-```
-
 ### 4. Configure environment variables
 
-Create a `.env` file in the project root:
+Copy `.env.example` to `.env` in the project root. For MongoDB running on this computer, use:
 
+```env
+MONGO_URI=mongodb://localhost:27017/studentDB
+SECRET_KEY=replace-with-a-random-secret-key
 ```
-MONGO_URI=<your-mongodb-connection-string>
-SECRET_KEY=<your-secret-key>
-```
+
+Generate a secret key with `python -c "import secrets; print(secrets.token_hex(32))"` and put the result in `.env`. Keep `.env` private; it is ignored by Git. MongoDB must be running locally. If Flask runs in Docker while MongoDB runs on the host, use `mongodb://host.docker.internal:27017/studentDB` instead.
 
 ### 5. Run the application
 
@@ -73,7 +66,47 @@ SECRET_KEY=<your-secret-key>
 python app.py
 ```
 
-Open your browser at: [http://localhost:8000](http://localhost:8000)
+Open your browser at: [http://localhost:5000](http://localhost:5000). The `/health` endpoint returns HTTP 200 only when MongoDB responds to a ping.
+
+### Run with Docker
+
+For this Docker command, set `MONGO_URI=mongodb://host.docker.internal:27017/studentDB` in `.env` so the container can reach MongoDB on the host. Build and run the image from the project root:
+
+```bash
+docker build -t student-registration .
+docker run -d --name student-registration --restart unless-stopped --env-file .env -p 5000:5000 student-registration
+```
+
+### Jenkins CI/CD pipeline
+
+The `Jenkinsfile` checks out the repository, installs dependencies, starts a temporary MongoDB container for `pytest`, builds and pushes an image tagged with the Git commit SHA, deploys it to the same EC2 Docker host, checks `/health`, and emails a success or failure report. It polls GitHub every two minutes, so port 8080 does not need to be public.
+
+`Jenkins.Dockerfile` provides Python, Docker CLI, AWS CLI, Git, curl, and the Email Extension plugin. From a checkout of this repository on the EC2 host, build and run Jenkins like this:
+
+```bash
+sudo docker build -f Jenkins.Dockerfile -t student-jenkins .
+sudo docker volume create jenkins_home
+sudo docker run -d --name jenkins --restart unless-stopped --network host \\
+  --group-add "$(stat -c '%g' /var/run/docker.sock)" \\
+  -v jenkins_home:/var/jenkins_home \\
+  -v /var/run/docker.sock:/var/run/docker.sock \\
+  student-jenkins
+```
+
+This setup is intended for a single trusted assignment operator: access to the Docker socket gives Jenkins jobs control of the EC2 host. Keep inbound port 8080 closed and use an SSH tunnel to open Jenkins.
+
+The Jenkins container uses the EC2 instance profile for ECR access. Grant the instance role push and pull access only to the `student-registration` repository. Configure the Jenkins job as **Pipeline script from SCM**, point it at this repository and branch, and use `Jenkinsfile` as the script path.
+
+Create these Jenkins credentials with the exact IDs below:
+
+| Credential ID | Jenkins credential type | Value |
+| --- | --- | --- |
+| `mongo-uri` | Secret text | MongoDB URI reachable by EC2. A laptop `localhost` URI will not work from EC2; use Atlas or another reachable MongoDB server. |
+| `flask-secret-key` | Secret text | A private Flask secret key. |
+
+Configure the Extended E-mail Notification SMTP settings in Jenkins and set `EMAIL_TO` as a Jenkins global environment variable. The app and Jenkins share the EC2 instance, and the app is published on port 5000. Keep Jenkins port 8080 private and access it through an SSH tunnel.
+
+The local `.env`, MongoDB URI, Flask secret, and private SSH key must never be committed. `.env.example` is a safe template; use Jenkins credentials for deployment values.
 
 ---
 
@@ -89,8 +122,12 @@ project/
 │   ├── update_student.html
 │
 ├── app.py
+├── Dockerfile
+├── Jenkins.Dockerfile
+├── Jenkinsfile
 ├── requirements.txt
-└── .env
+├── test_app.py
+└── .env.example
 ```
 
 ---

@@ -136,6 +136,12 @@ celerybeat.pid
 
 # Environments
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws/
+.deploy.env
 .envrc
 .venv
 env/

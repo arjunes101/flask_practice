@@ -1,4 +1,10 @@
+import os
+
 import pytest
+
+# Set this before importing app: PyMongo creates its client during app startup.
+os.environ["MONGO_URI"] = "mongodb://localhost:27017/test_student_db"
+
 from app import app, mongo
 from bson.objectid import ObjectId
 
