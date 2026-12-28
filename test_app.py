@@ -1,10 +1,12 @@
 import os
+from types import SimpleNamespace
 
 import pytest
 
 # Set this before importing app: PyMongo creates its client during app startup.
 os.environ["MONGO_URI"] = "mongodb://localhost:27017/test_student_db"
 
+import app as app_module
 from app import app, mongo
 from bson.objectid import ObjectId
 
@@ -42,6 +44,22 @@ def test_health_check(client):
     response = client.get('/health')
     assert response.status_code == 200
     assert response.json == {"status": "healthy", "database": "connected"}
+
+
+def test_health_check_reports_mongodb_failure(client, monkeypatch):
+    """The deploy gate gets a 503 if MongoDB cannot answer its ping."""
+    def fail_ping(_command):
+        raise RuntimeError("MongoDB unavailable")
+
+    unavailable_mongo = SimpleNamespace(
+        cx=SimpleNamespace(admin=SimpleNamespace(command=fail_ping))
+    )
+    monkeypatch.setattr(app_module, "mongo", unavailable_mongo)
+
+    response = client.get('/health')
+
+    assert response.status_code == 503
+    assert response.json == {"status": "unhealthy", "database": "unavailable"}
 
 
 def test_add_student(client):

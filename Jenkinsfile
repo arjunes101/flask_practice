@@ -15,6 +15,8 @@ pipeline {
         AWS_REGION = 'ap-south-1'
         AWS_ACCOUNT_ID = '298379897978'
         ECR_REPOSITORY = 'student-registration'
+        EC2_TARGET = 'i-073fd1ad2a60005cd (Jenkins and Docker host)'
+        FAILED_STAGE = 'Checkout'
     }
 
     stages {
@@ -22,7 +24,11 @@ pipeline {
             steps {
                 script { env.FAILED_STAGE = 'Checkout' }
                 checkout scm
-                script { env.IMAGE_TAG = sh(script: 'git rev-parse HEAD', returnStdout: true).trim() }
+                script {
+                    env.IMAGE_TAG = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
+                    def sourceBranch = env.BRANCH_NAME ?: env.GIT_BRANCH ?: 'main'
+                    env.DEPLOY_BRANCH = sourceBranch.replaceFirst(/^refs\/remotes\/origin\//, '').replaceFirst(/^origin\//, '')
+                }
             }
         }
 
@@ -67,16 +73,26 @@ pipeline {
             }
         }
 
-        stage('Build and push to ECR') {
+        stage('Build') {
             steps {
-                script { env.FAILED_STAGE = 'Build and push to ECR' }
+                script { env.FAILED_STAGE = 'Build' }
                 sh '''
                     set -eu
                     registry="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
                     image_uri="$registry/$ECR_REPOSITORY:$IMAGE_TAG"
-
-                    aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$registry"
                     docker build --tag "$image_uri" .
+                '''
+            }
+        }
+
+        stage('Push to ECR') {
+            steps {
+                script { env.FAILED_STAGE = 'Push to ECR' }
+                sh '''
+                    set -eu
+                    registry="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
+                    image_uri="$registry/$ECR_REPOSITORY:$IMAGE_TAG"
+                    aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$registry"
                     docker push "$image_uri"
                 '''
             }
@@ -107,7 +123,7 @@ pipeline {
 
         stage('Verify deployment') {
             steps {
-                script { env.FAILED_STAGE = 'Verify deployment' }
+                script { env.FAILED_STAGE = 'Deploy verification' }
                 sh '''
                     set -eu
                     for attempt in $(seq 1 12); do
@@ -128,15 +144,15 @@ pipeline {
         success {
             emailext(
                 to: "${env.EMAIL_TO}",
-                subject: "SUCCESS: Student Registration deployment ${env.IMAGE_TAG}",
-                body: "Deployment succeeded.\nCommit: ${env.IMAGE_TAG}\nImage: ${env.ECR_REPOSITORY}:${env.IMAGE_TAG}\nHealth check: /health passed on EC2.\nBuild: ${env.BUILD_URL}"
+                subject: "[SUCCESS] Student Registration deployment ${env.IMAGE_TAG}",
+                body: "Deployment succeeded.\nBranch: ${env.DEPLOY_BRANCH ?: 'main'}\nCommit: ${env.IMAGE_TAG}\nImage: ${env.AWS_ACCOUNT_ID}.dkr.ecr.${env.AWS_REGION}.amazonaws.com/${env.ECR_REPOSITORY}:${env.IMAGE_TAG}\nEC2 target: ${env.EC2_TARGET}\nHealth check: /health passed.\nPipeline run: ${env.BUILD_URL}"
             )
         }
         failure {
             emailext(
                 to: "${env.EMAIL_TO}",
-                subject: "FAILURE: Student Registration pipeline ${env.IMAGE_TAG ?: env.BUILD_NUMBER}",
-                body: "Pipeline failed during stage: ${env.FAILED_STAGE ?: 'Checkout or pipeline startup'}.\nCommit: ${env.IMAGE_TAG ?: env.GIT_COMMIT}\nImage tag: ${env.IMAGE_TAG ?: 'not built'}\nBuild: ${env.BUILD_URL}"
+                subject: "[FAILURE] Student Registration pipeline ${env.IMAGE_TAG ?: env.BUILD_NUMBER}",
+                body: "Pipeline failed during stage: ${env.FAILED_STAGE ?: 'Checkout or pipeline startup'}.\nBranch: ${env.DEPLOY_BRANCH ?: env.BRANCH_NAME ?: 'main'}\nCommit: ${env.IMAGE_TAG ?: env.GIT_COMMIT ?: 'unavailable'}\nImage tag: ${env.IMAGE_TAG ?: 'not built'}\nEC2 target: ${env.EC2_TARGET}\nPipeline logs: ${env.BUILD_URL}console"
             )
         }
     }
