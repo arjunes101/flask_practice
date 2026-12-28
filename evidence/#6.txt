@@ -1,0 +1,274 @@
+Started by user admin
+Obtained Jenkinsfile from git https://github.com/arjunes101/flask_practice.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/jenkins_home/workspace/student-registration
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+Selected Git installation does not exist. Using Default
+The recommended git tool is: NONE
+No credentials specified
+ > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/student-registration/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url https://github.com/arjunes101/flask_practice.git # timeout=10
+Fetching upstream changes from https://github.com/arjunes101/flask_practice.git
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- https://github.com/arjunes101/flask_practice.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision 8fe781295dfba091ed8b05b0fef9ffed54c9c5ba (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 8fe781295dfba091ed8b05b0fef9ffed54c9c5ba # timeout=10
+Commit message: "Support local MongoDB in CI tests"
+ > git rev-list --no-walk 8fe781295dfba091ed8b05b0fef9ffed54c9c5ba # timeout=10
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timestamps
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Checkout)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] checkout
+[2026-12-28T14:11:27.567Z] Selected Git installation does not exist. Using Default
+[2026-12-28T14:11:27.567Z] The recommended git tool is: NONE
+[2026-12-28T14:11:27.567Z] No credentials specified
+[2026-12-28T14:11:27.568Z]  > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/student-registration/.git # timeout=10
+[2026-12-28T14:11:27.571Z] Fetching changes from the remote Git repository
+[2026-12-28T14:11:27.572Z]  > git config remote.origin.url https://github.com/arjunes101/flask_practice.git # timeout=10
+[2026-12-28T14:11:27.575Z] Fetching upstream changes from https://github.com/arjunes101/flask_practice.git
+[2026-12-28T14:11:27.575Z]  > git --version # timeout=10
+[2026-12-28T14:11:27.577Z]  > git --version # 'git version 2.47.3'
+[2026-12-28T14:11:27.578Z]  > git fetch --tags --force --progress -- https://github.com/arjunes101/flask_practice.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+[2026-12-28T14:11:28.110Z]  > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+[2026-12-28T14:11:28.113Z] Checking out Revision 8fe781295dfba091ed8b05b0fef9ffed54c9c5ba (refs/remotes/origin/main)
+[2026-12-28T14:11:28.113Z]  > git config core.sparsecheckout # timeout=10
+[2026-12-28T14:11:28.116Z]  > git checkout -f 8fe781295dfba091ed8b05b0fef9ffed54c9c5ba # timeout=10
+[2026-12-28T14:11:28.119Z] Commit message: "Support local MongoDB in CI tests"
+[Pipeline] script
+[Pipeline] {
+[Pipeline] sh
+[2026-12-28T14:11:28.417Z] + git rev-parse HEAD
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Install)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] sh
+[2026-12-28T14:11:28.852Z] + python3 -m venv .venv
+[2026-12-28T14:11:29.764Z] + .venv/bin/pip install --upgrade pip
+[2026-12-28T14:11:30.014Z] Requirement already satisfied: pip in ./.venv/lib/python3.13/site-packages (26.3.1)
+[2026-12-28T14:11:30.014Z] + .venv/bin/pip install -r requirements.txt
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: Flask in ./.venv/lib/python3.13/site-packages (from -r requirements.txt (line 1)) (3.1.3)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: Flask-PyMongo in ./.venv/lib/python3.13/site-packages (from -r requirements.txt (line 2)) (3.0.1)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: python-dotenv in ./.venv/lib/python3.13/site-packages (from -r requirements.txt (line 3)) (1.2.5)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: pymongo in ./.venv/lib/python3.13/site-packages (from -r requirements.txt (line 4)) (4.20.3)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: certifi in ./.venv/lib/python3.13/site-packages (from -r requirements.txt (line 5)) (2026.11.20)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: pytest in ./.venv/lib/python3.13/site-packages (from -r requirements.txt (line 6)) (9.2.0)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: pylint in ./.venv/lib/python3.13/site-packages (from -r requirements.txt (line 7)) (4.2.1)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: bandit in ./.venv/lib/python3.13/site-packages (from -r requirements.txt (line 8)) (1.9.4)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: black in ./.venv/lib/python3.13/site-packages (from -r requirements.txt (line 9)) (26.12.0)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: blinker>=1.9.0 in ./.venv/lib/python3.13/site-packages (from Flask->-r requirements.txt (line 1)) (1.9.0)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: click>=8.1.3 in ./.venv/lib/python3.13/site-packages (from Flask->-r requirements.txt (line 1)) (8.5.1)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: itsdangerous>=2.2.0 in ./.venv/lib/python3.13/site-packages (from Flask->-r requirements.txt (line 1)) (2.2.0)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: jinja2>=3.1.2 in ./.venv/lib/python3.13/site-packages (from Flask->-r requirements.txt (line 1)) (3.1.6)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: markupsafe>=2.1.1 in ./.venv/lib/python3.13/site-packages (from Flask->-r requirements.txt (line 1)) (3.0.4)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: werkzeug>=3.1.0 in ./.venv/lib/python3.13/site-packages (from Flask->-r requirements.txt (line 1)) (3.1.9)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: dnspython<3.0.0,>=2.7.0 in ./.venv/lib/python3.13/site-packages (from pymongo->-r requirements.txt (line 4)) (2.9.2)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: iniconfig>=2 in ./.venv/lib/python3.13/site-packages (from pytest->-r requirements.txt (line 6)) (2.3.1)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: packaging>=24 in ./.venv/lib/python3.13/site-packages (from pytest->-r requirements.txt (line 6)) (26.4)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: pluggy<2,>=1.6 in ./.venv/lib/python3.13/site-packages (from pytest->-r requirements.txt (line 6)) (1.7.0)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: pygments>=2.15 in ./.venv/lib/python3.13/site-packages (from pytest->-r requirements.txt (line 6)) (2.21.1)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: astroid<=4.5,>=4.4.2 in ./.venv/lib/python3.13/site-packages (from pylint->-r requirements.txt (line 7)) (4.4.2)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: dill>=0.3.6 in ./.venv/lib/python3.13/site-packages (from pylint->-r requirements.txt (line 7)) (0.4.1)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: isort!=5.13,<10,>=5 in ./.venv/lib/python3.13/site-packages (from pylint->-r requirements.txt (line 7)) (9.0.2)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: mccabe<0.8,>=0.6 in ./.venv/lib/python3.13/site-packages (from pylint->-r requirements.txt (line 7)) (0.7.0)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: platformdirs>=2.2 in ./.venv/lib/python3.13/site-packages (from pylint->-r requirements.txt (line 7)) (4.16.0)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: tomlkit>=0.10.1 in ./.venv/lib/python3.13/site-packages (from pylint->-r requirements.txt (line 7)) (0.15.3)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: mypy-extensions>=1.1.0 in ./.venv/lib/python3.13/site-packages (from isort!=5.13,<10,>=5->pylint->-r requirements.txt (line 7)) (1.2.0)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: PyYAML>=5.3.1 in ./.venv/lib/python3.13/site-packages (from bandit->-r requirements.txt (line 8)) (6.0.5)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: stevedore>=1.20.0 in ./.venv/lib/python3.13/site-packages (from bandit->-r requirements.txt (line 8)) (5.10.0)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: rich in ./.venv/lib/python3.13/site-packages (from bandit->-r requirements.txt (line 8)) (15.0.0)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: pathspec>=1.0.0 in ./.venv/lib/python3.13/site-packages (from black->-r requirements.txt (line 9)) (1.1.1)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: pytokens~=0.4.0 in ./.venv/lib/python3.13/site-packages (from black->-r requirements.txt (line 9)) (0.4.1)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: markdown-it-py>=2.2.0 in ./.venv/lib/python3.13/site-packages (from rich->bandit->-r requirements.txt (line 8)) (4.4.0)
+[2026-12-28T14:11:30.265Z] Requirement already satisfied: mdurl~=0.1 in ./.venv/lib/python3.13/site-packages (from markdown-it-py>=2.2.0->rich->bandit->-r requirements.txt (line 8)) (0.1.2)
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Test)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] sh
+[2026-12-28T14:11:30.902Z] + set -eu
+[2026-12-28T14:11:30.902Z] + container_name=student-registration-mongo-6
+[2026-12-28T14:11:30.902Z] + trap cleanup EXIT
+[2026-12-28T14:11:30.902Z] + docker run -d --name student-registration-mongo-6 -p 27017:27017 mongo:7.0
+[2026-12-28T14:11:30.902Z] b080371f575f9f529b7df26ec55c126a3ce4f001feb3d928186a05bbd994e2d2
+[2026-12-28T14:11:31.155Z] + ready=0
+[2026-12-28T14:11:31.155Z] + seq 1 30
+[2026-12-28T14:11:31.155Z] + docker exec student-registration-mongo-6 mongosh --quiet --eval db.adminCommand("ping").ok
+[2026-12-28T14:11:31.155Z] + grep -q 1
+[2026-12-28T14:11:31.707Z] + sleep 2
+[2026-12-28T14:11:34.190Z] + + dockergrep exec -q student-registration-mongo-6 1 mongosh
+[2026-12-28T14:11:34.190Z]  --quiet --eval db.adminCommand("ping").ok
+[2026-12-28T14:11:34.190Z] + ready=1
+[2026-12-28T14:11:34.190Z] + break
+[2026-12-28T14:11:34.190Z] + [ 1 -ne 1 ]
+[2026-12-28T14:11:34.190Z] + MONGO_URI=mongodb://127.0.0.1:27017/test_student_db SECRET_KEY=ci-test-only-key .venv/bin/pytest -q
+[2026-12-28T14:11:34.441Z] .....                                                                    [100%]
+[2026-12-28T14:11:34.441Z] 5 passed in 0.21s
+[2026-12-28T14:11:34.992Z] + cleanup
+[2026-12-28T14:11:34.992Z] + docker rm -f student-registration-mongo-6
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Build and push to ECR)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] sh
+[2026-12-28T14:11:35.640Z] + set -eu
+[2026-12-28T14:11:35.640Z] + registry=298379897978.dkr.ecr.ap-south-1.amazonaws.com
+[2026-12-28T14:11:35.640Z] + image_uri=298379897978.dkr.ecr.ap-south-1.amazonaws.com/student-registration:8fe781295dfba091ed8b05b0fef9ffed54c9c5ba
+[2026-12-28T14:11:35.640Z] + aws ecr get-login-password --region ap-south-1
+[2026-12-28T14:11:35.640Z] + docker login --username AWS --password-stdin 298379897978.dkr.ecr.ap-south-1.amazonaws.com
+[2026-12-28T14:11:35.891Z] WARNING! Your password will be stored unencrypted in /var/jenkins_home/.docker/config.json.
+[2026-12-28T14:11:35.891Z] Configure a credential helper to remove this warning. See
+[2026-12-28T14:11:35.891Z] https://docs.docker.com/engine/reference/commandline/login/#credentials-store
+[2026-12-28T14:11:35.891Z] 
+[2026-12-28T14:11:35.891Z] Login Succeeded
+[2026-12-28T14:11:35.891Z] + docker build --tag 298379897978.dkr.ecr.ap-south-1.amazonaws.com/student-registration:8fe781295dfba091ed8b05b0fef9ffed54c9c5ba .
+[2026-12-28T14:11:35.891Z] DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+[2026-12-28T14:11:35.891Z]             Install the buildx component to build images with BuildKit:
+[2026-12-28T14:11:35.891Z]             https://docs.docker.com/go/buildx/
+[2026-12-28T14:11:35.891Z] 
+[2026-12-28T14:11:35.891Z] Sending build context to Docker daemon  198.7kB[2026-12-28T14:11:35.891Z] 
+[2026-12-28T14:11:35.891Z] Step 1/8 : FROM python:3.11-slim
+[2026-12-28T14:11:35.891Z]  ---> 179b34bd0da8
+[2026-12-28T14:11:35.891Z] Step 2/8 : WORKDIR /app
+[2026-12-28T14:11:35.891Z]  ---> Using cache
+[2026-12-28T14:11:35.891Z]  ---> 8da86bec60e2
+[2026-12-28T14:11:35.891Z] Step 3/8 : ENV PYTHONDONTWRITEBYTECODE=1     PYTHONUNBUFFERED=1
+[2026-12-28T14:11:35.891Z]  ---> Using cache
+[2026-12-28T14:11:35.891Z]  ---> 12548636917a
+[2026-12-28T14:11:35.891Z] Step 4/8 : COPY requirements.txt .
+[2026-12-28T14:11:35.891Z]  ---> Using cache
+[2026-12-28T14:11:35.891Z]  ---> ad1d673d7a9e
+[2026-12-28T14:11:35.891Z] Step 5/8 : RUN pip install --no-cache-dir -r requirements.txt
+[2026-12-28T14:11:35.891Z]  ---> Using cache
+[2026-12-28T14:11:35.891Z]  ---> b0792c668a09
+[2026-12-28T14:11:35.891Z] Step 6/8 : COPY . .
+[2026-12-28T14:11:35.891Z]  ---> Using cache
+[2026-12-28T14:11:35.891Z]  ---> afe994024501
+[2026-12-28T14:11:35.891Z] Step 7/8 : EXPOSE 5000
+[2026-12-28T14:11:35.891Z]  ---> Using cache
+[2026-12-28T14:11:35.891Z]  ---> 71cb645df2ff
+[2026-12-28T14:11:35.891Z] Step 8/8 : CMD ["flask", "--app", "app", "run", "--host=0.0.0.0", "--port=5000"]
+[2026-12-28T14:11:35.891Z]  ---> Using cache
+[2026-12-28T14:11:35.891Z]  ---> 5986819e3950
+[2026-12-28T14:11:35.891Z] Successfully built 5986819e3950
+[2026-12-28T14:11:35.891Z] Successfully tagged 298379897978.dkr.ecr.ap-south-1.amazonaws.com/student-registration:8fe781295dfba091ed8b05b0fef9ffed54c9c5ba
+[2026-12-28T14:11:35.891Z] + docker push 298379897978.dkr.ecr.ap-south-1.amazonaws.com/student-registration:8fe781295dfba091ed8b05b0fef9ffed54c9c5ba
+[2026-12-28T14:11:35.891Z] The push refers to repository [298379897978.dkr.ecr.ap-south-1.amazonaws.com/student-registration]
+[2026-12-28T14:11:35.891Z] d89b32276f46: Preparing
+[2026-12-28T14:11:35.891Z] 00652e313bbe: Preparing
+[2026-12-28T14:11:35.891Z] 2b33676de82a: Preparing
+[2026-12-28T14:11:35.891Z] bcb184b5ecb3: Preparing
+[2026-12-28T14:11:35.891Z] 42ac3f744f4a: Preparing
+[2026-12-28T14:11:35.891Z] ba8ac141db80: Preparing
+[2026-12-28T14:11:35.891Z] 012503b73dfb: Preparing
+[2026-12-28T14:11:35.891Z] 5b1103265679: Preparing
+[2026-12-28T14:11:35.891Z] ba8ac141db80: Waiting
+[2026-12-28T14:11:35.891Z] 012503b73dfb: Waiting
+[2026-12-28T14:11:35.891Z] 5b1103265679: Waiting
+[2026-12-28T14:11:35.891Z] 2b33676de82a: Layer already exists
+[2026-12-28T14:11:35.891Z] bcb184b5ecb3: Layer already exists
+[2026-12-28T14:11:36.141Z] 42ac3f744f4a: Layer already exists
+[2026-12-28T14:11:36.142Z] 00652e313bbe: Layer already exists
+[2026-12-28T14:11:36.142Z] d89b32276f46: Layer already exists
+[2026-12-28T14:11:36.142Z] 012503b73dfb: Layer already exists
+[2026-12-28T14:11:36.142Z] ba8ac141db80: Layer already exists
+[2026-12-28T14:11:36.142Z] 5b1103265679: Layer already exists
+[2026-12-28T14:11:36.142Z] 8fe781295dfba091ed8b05b0fef9ffed54c9c5ba: digest: sha256:28058f2acb33815aa90ae9cbdde7e731b06979fa58c8c0f1ba8e3780d575951f size: 1994
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Deploy to EC2)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] withCredentials
+[2026-12-28T14:11:36.310Z] Masking supported pattern matches of $MONGO_URI or $SECRET_KEY
+[Pipeline] {
+[Pipeline] sh
+[2026-12-28T14:11:36.585Z] + set -eu
+[2026-12-28T14:11:36.585Z] + registry=298379897978.dkr.ecr.ap-south-1.amazonaws.com
+[2026-12-28T14:11:36.585Z] + image_uri=298379897978.dkr.ecr.ap-south-1.amazonaws.com/student-registration:8fe781295dfba091ed8b05b0fef9ffed54c9c5ba
+[2026-12-28T14:11:36.585Z] + aws ecr get-login-password --region ap-south-1
+[2026-12-28T14:11:36.585Z] + docker login --username AWS --password-stdin 298379897978.dkr.ecr.ap-south-1.amazonaws.com
+[2026-12-28T14:11:36.836Z] WARNING! Your password will be stored unencrypted in /var/jenkins_home/.docker/config.json.
+[2026-12-28T14:11:36.836Z] Configure a credential helper to remove this warning. See
+[2026-12-28T14:11:36.836Z] https://docs.docker.com/engine/reference/commandline/login/#credentials-store
+[2026-12-28T14:11:36.836Z] 
+[2026-12-28T14:11:36.836Z] Login Succeeded
+[2026-12-28T14:11:36.836Z] + docker pull 298379897978.dkr.ecr.ap-south-1.amazonaws.com/student-registration:8fe781295dfba091ed8b05b0fef9ffed54c9c5ba
+[2026-12-28T14:11:37.086Z] 8fe781295dfba091ed8b05b0fef9ffed54c9c5ba: Pulling from student-registration
+[2026-12-28T14:11:37.086Z] Digest: sha256:28058f2acb33815aa90ae9cbdde7e731b06979fa58c8c0f1ba8e3780d575951f
+[2026-12-28T14:11:37.086Z] Status: Image is up to date for 298379897978.dkr.ecr.ap-south-1.amazonaws.com/student-registration:8fe781295dfba091ed8b05b0fef9ffed54c9c5ba
+[2026-12-28T14:11:37.086Z] 298379897978.dkr.ecr.ap-south-1.amazonaws.com/student-registration:8fe781295dfba091ed8b05b0fef9ffed54c9c5ba
+[2026-12-28T14:11:37.086Z] + docker rm -f student-registration
+[2026-12-28T14:11:37.337Z] + docker run -d --name student-registration --restart unless-stopped --env MONGO_URI --env SECRET_KEY -p 5000:5000 298379897978.dkr.ecr.ap-south-1.amazonaws.com/student-registration:8fe781295dfba091ed8b05b0fef9ffed54c9c5ba
+[2026-12-28T14:11:37.337Z] 1a2cb8d5bb5bcd72cc61922282a344753c51ef2dafcd677ea2f186ef98bd5436
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Verify deployment)
+[Pipeline] script
+[Pipeline] {
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] sh
+[2026-12-28T14:11:38.037Z] + set -eu
+[2026-12-28T14:11:38.037Z] + seq 1 12
+[2026-12-28T14:11:38.037Z] + curl --fail --silent http://127.0.0.1:5000/health
+[2026-12-28T14:11:38.038Z] + sleep 5
+[2026-12-28T14:11:43.234Z] + curl --fail --silent http://127.0.0.1:5000/health
+[2026-12-28T14:11:43.234Z] {"status": "healthy", "database": "connected"}+ exit 0
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] emailext
+[2026-12-28T14:11:43.370Z] Sending email to: arjunes101@gmail.com
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timestamps
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS
